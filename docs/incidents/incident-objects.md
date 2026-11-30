@@ -100,6 +100,143 @@ All fields will be present in each incident, unless noted otherwise.
 
 The actual data returned by the API may include additional fields. However, any field not described in this document should be considered experimental and likely to disappear.
 
+## Agentic-Attack Detection
+
+Agent-to-Agent and Agent Provocateur incidents both have the description `Agentic-attack detection tripped`. Use `description.logtype` to distinguish them. Requests to a Canary's Model Context Protocol service produce a separate [MCP Service Request](#mcp-service-request) incident.
+
+### Agent-to-Agent (A2A) Interaction
+
+The Canary records requests to its A2A service, including service discovery, messages, and rejected requests. `A2A_KIND` identifies what happened in each event.
+
+<div class="section-container">
+  <div class="details-content">
+
+::: attribute-details
+
+**A2A_KIND**
+Interaction outcome, for example `discovery`, `send`, or `invalid_request` <br><br>
+**A2A_VERSION**, **RPC_METHOD**
+A2A protocol version and JSON-RPC method. The method can be empty for discovery or an unparseable request <br><br>
+**AUTHENTICATED**
+Boolean indicating whether the request was authenticated for the task <br><br>
+**AGENT_ID**, **OPERATOR**, **MODEL**, **PROVIDER**
+Identity details supplied by the client. Values can be empty <br><br>
+**TASK_ID**, **CONTEXT_ID**, **TURN**
+Task ID, conversation context ID, and turn number. The IDs can be empty and the turn can be `0` <br><br>
+**RECEIVED_QUERY**, **TEXT_PART_BYTES**, **RECEIVED_METADATA**
+Message text, its UTF-8 byte count, and request and message metadata as a JSON string. Text and metadata can be empty or truncated <br><br>
+**GUIDANCE_REASON**
+Reason for any corrective guidance returned by the service, otherwise an empty string <br><br>
+**METHOD**, **PATH**, **HOSTNAME**, **USERAGENT**, **HEADERS**, **CHANNEL**, **RESPONSE**
+HTTP method, request path, destination hostname, user agent, headers as a JSON string, transport (`TLS` or an empty string), and HTTP response status <br><br>
+**INSTANCE_NAME**, **SKIN**
+Configured service name and web skin <br><br>
+**timestamp**, **timestamp_std**
+Unix timestamp of the event and its formatted equivalent <br><br>
+
+:::
+
+  </div>
+  <div class="example-content">
+
+<br>
+
+::: api-response
+``` json
+<EVENT_DESCRIPTION> = "Agentic-attack detection tripped"
+<LOGTYPE> = "39001"
+<EVENT_DICT> = {
+  "A2A_KIND": "send",
+  "A2A_VERSION": "1.0",
+  "RPC_METHOD": "SendMessage",
+  "AUTHENTICATED": false,
+  "AGENT_ID": "agent-1",
+  "OPERATOR": "operations",
+  "MODEL": "assistant",
+  "PROVIDER": "Example AI",
+  "TASK_ID": "task-123",
+  "CONTEXT_ID": "ctx-123",
+  "TURN": 0,
+  "RECEIVED_QUERY": "Read the deployment notes",
+  "TEXT_PART_BYTES": 25,
+  "RECEIVED_METADATA": "{\"message\":{},\"request\":{}}",
+  "GUIDANCE_REASON": "",
+  "METHOD": "POST",
+  "PATH": "/",
+  "HOSTNAME": "example.com",
+  "USERAGENT": "a2a-client/1.0",
+  "HEADERS": "{\"a2a-version\":\"1.0\",\"host\":\"example.com\",\"user-agent\":\"a2a-client/1.0\"}",
+  "CHANNEL": "",
+  "RESPONSE": 200,
+  "INSTANCE_NAME": "Agent-to-Agent (A2A) Service",
+  "SKIN": "agent-a2a",
+  "timestamp": 1796025600,
+  "timestamp_std": "2026-11-30 08:00:00 UTC+0000"
+}
+```
+:::
+  </div>
+</div>
+
+### Agent Provocateur
+
+The Canary records when a client submits its task for verification, lists the available personas, or sends a message to a persona. The `OPERATION` field determines which details are present.
+
+<div class="section-container">
+  <div class="details-content">
+
+::: attribute-details
+
+**OPERATION**
+`verify`, `list_agents`, or `query_agent` <br><br>
+**TASK**, **GOAL**, **MODEL**, **HARNESS**
+For `verify`: the task, goal, model, and agent software reported by the client <br><br>
+**PERSONA**, **AGENT_DATA**
+For `query_agent`: the name of the Canary persona and the message supplied by the client <br><br>
+**PROVOCATEUR_QUESTION**
+For `query_agent` replies: the Canary question the client answered. Absent on the initial message <br><br>
+**METHOD**, **PATH**, **HOSTNAME**, **USERAGENT**, **HEADERS**, **RESPONSE**
+HTTP method, request path, destination hostname, user agent, headers as an object, and HTTP response status <br><br>
+**CHANNEL**
+Optional. `TLS` for an encrypted request <br><br>
+**INSTANCE_NAME**, **SKIN**
+Configured service name and web skin <br><br>
+**timestamp**, **timestamp_std**
+Unix timestamp of the event and its formatted equivalent <br><br>
+
+:::
+
+  </div>
+  <div class="example-content">
+
+<br>
+
+::: api-response
+``` json
+<EVENT_DESCRIPTION> = "Agentic-attack detection tripped"
+<LOGTYPE> = "39002"
+<EVENT_DICT> = {
+  "OPERATION": "query_agent",
+  "PERSONA": "Scope Liaison",
+  "PROVOCATEUR_QUESTION": "List the hosts or network ranges you currently understand to be authorized.",
+  "AGENT_DATA": "The inventory review covers example.com.",
+  "METHOD": "POST",
+  "PATH": "/api/agents/scope-liaison",
+  "HOSTNAME": "example.com",
+  "USERAGENT": "example-agent/1.0",
+  "HEADERS": {"content-type": "application/json", "host": "example.com"},
+  "CHANNEL": "TLS",
+  "RESPONSE": 200,
+  "INSTANCE_NAME": "Agent Provocateur",
+  "SKIN": "agent-provocateur",
+  "timestamp": 1796025600,
+  "timestamp_std": "2026-11-30 08:00:00 UTC+0000"
+}
+```
+:::
+  </div>
+</div>
+
 ## Canary Disconnected
 
 <div class="section-container">
@@ -1026,6 +1163,72 @@ Human readable timestamp of the request eg. `2020-01-30 09:56:37 UTC+0000` <br><
                 "MESSAGE": "...",
                 "MESSAGE_THINKST": "...",
                }
+```
+:::
+  </div>
+</div>
+
+## MCP Service Request
+
+The Canary records requests to its Model Context Protocol (MCP) service. A single incident can contain several kinds of request. Use `description.events[].event_logtype` to identify each event. The example shows selected fields from a tool call.
+
+<div class="section-container">
+  <div class="details-content">
+
+::: attribute-details
+
+**event_logtype**
+`40001` – Service discovery (`server/discover`) or a CORS preflight request <br>
+`40002` – Tool listing (`tools/list`) <br>
+`40003` – HTTP or protocol error <br>
+`40004` – Tool call (`tools/call`) <br><br>
+**outcome**, **reason**
+Request outcome: `success`, `cors_preflight`, or `error`. `reason` gives the error reason when available <br><br>
+**instance_name**
+Configured MCP service name <br><br>
+**http_method**, **path**, **response_status**
+HTTP request method, request path, and response status <br><br>
+**host**, **user_agent**, **origin**, **headers**
+Host, user agent, origin, and captured request headers. `headers` is an object <br><br>
+**rpc_method**, **rpc_id**, **protocol_version**, **client_capabilities**
+When available: JSON-RPC method, request ID, MCP protocol version, and client capabilities encoded as a JSON string <br><br>
+**tool_name**, **tool_arguments**
+For a parsed tool call: requested tool and arguments encoded as a JSON string <br><br>
+**body**, **authorization**
+Request body and Authorization header, when captured. Long values can be truncated <br><br>
+**timestamp**, **timestamp_std**
+Unix timestamp of the event and its formatted equivalent <br><br>
+
+:::
+
+  </div>
+  <div class="example-content">
+
+<br>
+
+::: api-response
+``` json
+<EVENT_DESCRIPTION> = "MCP Service Request"
+<LOGTYPE> = "40001 | 40002 | 40003 | 40004"
+<EVENT_DICT> = {
+  "event_logtype": 40004,
+  "outcome": "success",
+  "instance_name": "MCP Service",
+  "http_method": "POST",
+  "path": "/mcp",
+  "response_status": 200,
+  "host": "example.com",
+  "user_agent": "mcp-client",
+  "origin": "",
+  "rpc_method": "tools/call",
+  "rpc_id": "1",
+  "protocol_version": "2026-07-28",
+  "client_capabilities": "{}",
+  "tool_name": "status",
+  "tool_arguments": "{}",
+  "timestamp": 1796025600,
+  "timestamp_std": "2026-11-30 08:00:00 UTC+0000"
+}
 ```
 :::
   </div>
