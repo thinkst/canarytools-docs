@@ -68,6 +68,10 @@ endpoints:
         type: boolean
         description: If set to True, only return active tokens. If set to False, only return inactive tokens.
                     (not setting this returns all tokens)
+      - name: expired
+        required: false
+        type: boolean
+        description: If set to True, only return expired tokens. If set to True, only return unexpired tokens. (not setting this returns all tokens)
       - name: limit
         required: false
         type: string
