@@ -4,7 +4,7 @@ endpoints:
     name: Bird Licenses Detailed Information
     url: /api/v1/license/detailed/info
     method: GET
-    description: Retrieve a list of Cloud / Virtual license details including limits and URLs to images.
+    description: Retrieve a list of license details including limits and URLs to images.
     params:
       - name: auth_token
         required: true
@@ -18,7 +18,7 @@ endpoints:
 
 ::::: slot details
 
-These are a collection of endpoints that allow you to query your existing Bird licenses attached to your Console.
+This endpoint allows you to query Canary license information for your Console.
 
 :::::
 
@@ -70,8 +70,6 @@ print(r.json())
   "azurecanary_details": {},
   "canaryvm_details": {
     "canaryvm_count": 0,
-    "canaryvm_license_count": 5,
-    "canaryvm_remaining_licenses": 5,
     "canaryvm_version_details": [
       {
         "commit": "8a06e02",
@@ -85,8 +83,6 @@ print(r.json())
   },
   "cloudcanary_details": {
     "cloudcanary_count": 0,
-    "cloudcanary_license_count": 5,
-    "cloudcanary_remaining_licenses": 5
   },
   "containercanary_details": {
     "containercanary_count": 1, 
@@ -113,6 +109,13 @@ print(r.json())
   },
   "gcpcanary_details": {},
   "hypervcanary_details": {},
+  "licenses": {
+    "available": 3,
+    "gifted": [],
+    "hardware": 1,
+    "total_purchased": 5,
+    "used": 2
+  },
   "result": "success"
 }
 ```
