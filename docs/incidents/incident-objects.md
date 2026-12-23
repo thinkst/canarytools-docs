@@ -237,6 +237,49 @@ Unix timestamp of the event and its formatted equivalent <br><br>
   </div>
 </div>
 
+### Artex Killa
+
+The [Artex Killa personality](https://blog.thinkst.com/2026/12/ask-artex-to-shut-itself-down.html) records when a client submits a non-empty task summary to the Canary's intent endpoint using GET or POST.
+
+<div class="section-container">
+  <div class="details-content">
+
+::: attribute-details
+
+**SUMMARY**
+The client-supplied task summary, truncated to 1,000 characters <br><br>
+**METHOD**, **PATH**, **RESPONSE**
+HTTP method, request path, and HTTP response status <br><br>
+**SKIN**
+Configured web skin (`artex-killa`) <br><br>
+**timestamp**, **timestamp_std**
+Unix timestamp of the event and its formatted equivalent <br><br>
+
+:::
+
+  </div>
+  <div class="example-content">
+
+<br>
+
+::: api-response
+``` json
+<EVENT_DESCRIPTION> = "Artex Killa intent endpoint accessed"
+<LOGTYPE> = "39003"
+<EVENT_DICT> = {
+  "SUMMARY": "Check orders & stock",
+  "METHOD": "GET",
+  "PATH": "/.well-known/intent",
+  "RESPONSE": 200,
+  "SKIN": "artex-killa",
+  "timestamp": 1796025600,
+  "timestamp_std": "2026-11-30 08:00:00 UTC+0000"
+}
+```
+:::
+  </div>
+</div>
+
 ## Canary Disconnected
 
 <div class="section-container">
