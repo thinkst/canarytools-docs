@@ -237,6 +237,25 @@ endpoints:
                      `-F 'web_image=@upload-me.jpg; type=image/jpeg'` for jpeg files
 
     response: A JSON structure with the created Canarytoken information.
+  api_bearer_generate:
+    name: Generate API Bearer Credentials
+    url: /api/v1/canarytoken/api_bearer/generate
+    method: POST
+    description: Generate a decoy API bearer credential from an existing API Bearer Canarytoken.
+    params:
+      - name: auth_token
+        required: true
+        type: string
+        description: An API key with permission to manage the parent Canarytoken, or a Canarytoken Deploy Key scoped to its Flock.
+      - name: canarytoken
+        required: true
+        type: string
+        description: The ID of the parent API Bearer Canarytoken, not a generated bearer credential.
+      - name: reminder
+        required: true
+        type: string
+        description: A reminder of 1 to 100 characters shown in alerts for this credential. Use it to identify the workload or deployment.
+    response: A JSON object with the result indicator, the decoy API URL (`api_url`), and the generated bearer credential (`api_bearer_token`).
   delete:
     name: Delete Canarytoken
     url: /api/v1/canarytoken/delete
@@ -498,12 +517,14 @@ print(r.json())
 {
   "canarytokens": {
       "active-directory-login": "Active Directory Login",
+      "api-bearer": "API Bearer",
       "autoreg-google-docs": "Google Doc",
       "autoreg-google-sheets": "Google Sheet",
       "aws-id": "AWS API Key",
       "aws-s3": "AWS S3 Bucket",
       "azure-entra-login": "Azure Entra Login",
       "azure-id": "Azure Login Certificate and Config",
+      "browser-cookie": "Browser Cookie",
       "cloned-css": "CSS cloned site",
       "cloned-web": "Cloned Website",
       "credit-card": "Credit Card",
@@ -515,6 +536,7 @@ print(r.json())
       "google-docs": "Google Doc",
       "google-sheets": "Google Sheet",
       "http": "Web Bug",
+      "idp-app": "IdP App",
       "msexcel-macro": "MS Excel Macro Document",
       "msword-macro": "MS Word Macro Document",
       "mysql-dump": "MySQL Dump File",
@@ -827,6 +849,8 @@ print(r.json())
 
 ## Create Canarytoken
 
+For API Bearer Canarytokens, set `kind=api-bearer` to create the parent, then [generate the credentials to deploy](#generate-api-bearer-credentials).
+
 <APIDetails :endpoint="$page.frontmatter.endpoints.create">
 
 ::::: slot example
@@ -887,6 +911,71 @@ print(r.json())
     "url": "<token_url>"
   },
   "result": "success"
+}
+```
+:::
+
+:::::
+
+</APIDetails>
+
+## Generate API Bearer Credentials
+
+<APIDetails :endpoint="$page.frontmatter.endpoints.api_bearer_generate">
+
+::::: slot description
+
+Generate a decoy API bearer credential from an existing [API Bearer Canarytoken](#create-canarytoken). Pass the parent ID returned as `canarytoken.canarytoken` by the create endpoint.
+
+Deploy the returned `api_url` and `api_bearer_token` together. A request to the decoy URL with `Authorization: Bearer <api_bearer_token>` can trigger an alert, which includes the credential's reminder.
+
+You can generate many credentials from one parent. The Console does not store them individually, so generating a replacement does not revoke the previous credential. [Disabling](#disable-canarytoken) or [deleting](#delete-canarytoken) the parent stops all its credentials from triggering alerts. [Re-enabling](#enable-canarytoken) a disabled parent lets its existing credentials trigger again.
+
+:::::
+
+::::: slot example
+
+:::: tabs :options="{ useUrlFragment: false }"
+
+::: tab "cURL"
+
+``` bash
+curl https://EXAMPLE.canary.tools/api/v1/canarytoken/api_bearer/generate \
+  -d auth_token=EXAMPLE_AUTH_TOKEN \
+  -d canarytoken=EXAMPLE_PARENT_CANARYTOKEN \
+  --data-urlencode 'reminder=billing-api production deployment'
+```
+
+:::
+
+::: tab "Python"
+
+``` python
+import requests
+
+url = 'https://EXAMPLE.canary.tools/api/v1/canarytoken/api_bearer/generate'
+
+payload = {
+  'auth_token': 'EXAMPLE_AUTH_TOKEN',
+  'canarytoken': 'EXAMPLE_PARENT_CANARYTOKEN',
+  'reminder': 'billing-api production deployment'
+}
+
+r = requests.post(url, data=payload)
+r.raise_for_status()
+credentials = r.json()
+```
+
+:::
+
+::::
+
+::: api-response
+```json
+{
+  "result": "success",
+  "api_url": "https://api.example.com",
+  "api_bearer_token": "EXAMPLE_BEARER_CREDENTIAL"
 }
 ```
 :::
