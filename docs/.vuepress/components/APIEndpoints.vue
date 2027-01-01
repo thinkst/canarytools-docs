@@ -9,11 +9,11 @@
         <div class="content">
             <div v-for="endpoint in $page.frontmatter.endpoints" class="endpoint">
                 <span class="method" :class="endpoint.method">{{endpoint.method}}</span>
-                <span class="url"><a :href="pathToEndpoint(endpoint.name)">{{endpoint.url}}</a></span>
+                <span class="url"><RouterLink :to="pathToEndpoint(endpoint.name)">{{endpoint.url}}</RouterLink></span>
                 <span class="deprecated" v-if=endpoint.endpoint_deprecated>DEPRECATED</span>
                 <div class="row" v-if=endpoint.deprecated_url>
                   <span class="method" :class="endpoint.method">{{endpoint.method}}</span>
-                  <span class="url"><a :href="pathToEndpoint(endpoint.name)">{{endpoint.deprecated_url}}</a></span>
+                  <span class="url"><RouterLink :to="pathToEndpoint(endpoint.name)">{{endpoint.deprecated_url}}</RouterLink></span>
                   <span class="deprecated">DEPRECATED</span>
               </div>
             </div>

@@ -10,6 +10,8 @@ module.exports = {
     ['meta', { name: 'theme-color', content: '#38D47F' }],
   ],
   plugins: [
+    // Keep themeConfig.smoothScroll as the toggle; enhanceApp.js handles the animation.
+    ['smooth-scroll', false],
     'tabs',
     [
       'vuepress-plugin-code-copy',
