@@ -2,9 +2,8 @@
   <div>
     <ul>
       <li v-for="endpoint in endpoints" :key="endpoint.url">
-        <a :href="endpoint.link">{{endpoint.url}}</a>
-      </li>      
-      </a>
+        <RouterLink :to="endpoint.link">{{endpoint.url}}</RouterLink>
+      </li>
     </ul>
   </div>
 </template>

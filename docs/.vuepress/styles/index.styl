@@ -4,6 +4,10 @@
 html, body
     font-family: 'Avenir', Helvetica, Arial, sans-serif
 
+@media (prefers-reduced-motion: no-preference)
+    html[data-smooth-heading-scroll]
+        scroll-behavior: smooth
+
 main 
     & img
         padding: 10px
